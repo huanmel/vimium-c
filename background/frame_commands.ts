@@ -1,7 +1,7 @@
 import {
   cPort, cRepeat, get_cOptions, set_cPort, set_cOptions, set_cRepeat, framesForTab_, findCSS_, cKey, reqH_, runOnTee_,
   curTabId_, settingsCache_, OnChrome, visualWordsRe_, CurCVer_, OnEdge, OnFirefox, substitute_, CONST_, set_runOnTee_,
-  curWndId_, vomnibarPage_f, vomnibarBgOptions_, replaceTeeTask_, blank_, offscreenPort_, teeTask_,
+  curWndId_, vomnibarPage_f, vomnibarBgOptions_, replaceTeeTask_, offscreenPort_, teeTask_,
   curIncognito_, OnOther_, keyToCommandMap_, Origin2_, CurFFVer_
 } from "./store"
 import * as BgUtils_ from "./utils"
@@ -33,8 +33,9 @@ let _offscreenLoading = false
 
 set_runOnTee_(((task, serializable, data): Promise<boolean | string> => {
   if (Build.MV3 && task === kTeeTask.Paste && OnChrome && serializable >= 0) {
-    return navigator.permissions!.query({ name: "clipboard-read" }).catch(blank_)
-        .then((res) => !!res && res.state !== "denied" && runOnTee_(kTeeTask.Paste, -1 - <number> serializable, null))
+    // Do not gate on `permissions.query` here: on recent Chrome it may hang, reject or report "denied" in a service
+    // worker even though the offscreen document can read the clipboard with the `clipboardRead` permission.
+    return runOnTee_(kTeeTask.Paste, -1 - <number> serializable, null)
   }
   const useOffscreen = !!Build.MV3 && !_offscreenFailed && OnChrome && (Build.MinCVer >= BrowserVer.MinOffscreenAPIs
         || CurCVer_ > BrowserVer.MinOffscreenAPIs - 1)
