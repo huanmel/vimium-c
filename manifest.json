@@ -108,7 +108,6 @@
   },
   "permissions": [
     "clipboardRead",
-    "clipboardWrite",
     "favicon",
     "history",
     "notifications",
